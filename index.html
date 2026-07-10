@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vintage Account Ledger</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css?v=1.7">
+</head>
+
+<body>
+    <!-- Auth Screen Overlay -->
+    <div class="auth-overlay" id="auth-screen">
+        <div class="auth-card">
+            <div class="auth-header">
+                <svg class="brand-icon" viewBox="0 0 24 24" width="48" height="48">
+                    <path fill="currentColor"
+                        d="M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M19,19H5V5H19V19M6,17H18V15H6V17M6,13H18V11H6V13M6,9H18V7H6V9Z" />
+                </svg>
+                <h1 id="auth-title">CR Garments Ledger</h1>
+                <p id="auth-subtitle">Vintage Accounting Ledger Book</p>
+            </div>
+            
+            <form id="auth-form" class="auth-form">
+                <div class="auth-group">
+                    <label for="auth-username">Select User</label>
+                    <select id="auth-username" required style="width: 100%; border: 1px solid var(--border-paper); border-radius: var(--border-radius-sm); padding: 10px 12px; font-size: 14px; font-family: var(--font-sans); background-color: #ffffff; height: 42px;">
+                        <option value="Madhuri">Madhuri</option>
+                        <option value="Chetan">Chetan</option>
+                        <option value="Darshil">Darshil</option>
+                    </select>
+                </div>
+                
+                <div class="auth-group">
+                    <label for="auth-password">Password</label>
+                    <input type="password" id="auth-password" required autocomplete="current-password" placeholder="Enter password">
+                </div>
+                
+                <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-block" style="width: 100%; justify-content: center; height: 42px;">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation (Offline/Local Storage by default) -->
+        <aside class="sidebar no-print" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <svg class="brand-icon" viewBox="0 0 24 24" width="24" height="24">
+                        <path fill="currentColor"
+                            d="M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M19,19H5V5H19V19M6,17H18V15H6V17M6,13H18V11H6V13M6,9H18V7H6V9Z" />
+                    </svg>
+                    <h1>CR Garments Ledger</h1>
+                </div>
+                <div class="connection-badge" id="connection-badge">
+                    <span class="dot pulse"></span>
+                    <span class="label">Local Storage</span>
+                </div>
+            </div>
+
+            <!-- Party Search -->
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18">
+                    <path fill="currentColor"
+                        d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z" />
+                </svg>
+                <input type="text" id="party-search" placeholder="Search party...">
+            </div>
+
+            <!-- Party List -->
+            <div class="party-list-container">
+                <div class="section-title">PARTIES</div>
+                <ul class="party-list" id="party-list">
+                    <!-- Dynamic Party List Items -->
+                </ul>
+            </div>
+
+            <!-- Add Party and Settings Actions -->
+            <div class="sidebar-footer">
+                <form id="add-party-form" class="add-party-form">
+                    <input type="text" id="new-party-name" placeholder="New Party Name..." required autocomplete="off">
+                    <button type="submit" title="Add Party" class="btn-icon">
+                        <svg viewBox="0 0 24 24" width="20" height="20">
+                            <path fill="currentColor" d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z" />
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="sidebar-actions-row">
+                    <button id="settings-trigger" class="btn-settings" title="Settings" style="flex: 1; justify-content: center; gap: 6px;">
+                        <svg viewBox="0 0 24 24" width="18" height="18">
+                            <path fill="currentColor"
+                                d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.47,5.34 14.86,5.08L14.47,2.42C14.43,2.18 14.22,2 14,2H10C9.78,2 9.57,2.18 9.53,2.42L9.14,5.08C8.53,5.34 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.95C7.96,18.34 8.53,18.66 9.14,18.92L9.53,21.58C9.57,21.82 9.78,22 10,22H14C14.22,22 14.43,21.82 14.47,21.58L14.86,18.92C15.47,18.66 16.04,18.34 16.56,17.95L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" />
+                        </svg>
+                        <span>Settings</span>
+                    </button>
+                    <button id="logout-btn" class="btn-settings" title="Logout" style="flex: 1; justify-content: center; gap: 6px;">
+                        <svg viewBox="0 0 24 24" width="18" height="18">
+                            <path fill="currentColor"
+                                d="M16,17V14H9V10H16V7L21,12L16,17M14,2A2,2 0 0,1 16,4V6H14V4H5V20H14V18H16V20A2,2 0 0,1 14,22H5A2,2 0 0,1 3,20V4A2,2 0 0,1 5,2H14Z" />
+                        </svg>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Ledger Frame -->
+        <main class="main-content" id="main-content">
+            <!-- Sidebar Drawer Overlay (Mobile) -->
+            <div class="sidebar-overlay no-print" id="sidebar-overlay"></div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="empty-state">
+                <div class="empty-state-card">
+                    <svg viewBox="0 0 24 24" width="64" height="64" class="empty-icon">
+                        <path fill="currentColor"
+                            d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M19 19H5V5H19V19M17 11H7V13H17V11M17 7H7V9H17V7M13 15H7V17H13V15Z" />
+                    </svg>
+                    <h2>Welcome to CR Garments Ledger</h2>
+                    <p>Select a party from the sidebar or add a new one to start tracking bills and payments.</p>
+                    <button id="mobile-empty-menu-btn" class="btn btn-primary mobile-only no-print" style="margin-top: 16px; width: 100%; justify-content: center; gap: 8px;">
+                        <svg viewBox="0 0 24 24" width="18" height="18">
+                            <path fill="currentColor" d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z" />
+                        </svg>
+                        Show Parties List
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Ledger View -->
+            <div class="ledger-view d-none" id="ledger-view">
+                <!-- PRINT-ONLY HEADER -->
+                <div class="print-header">
+                    <h1 class="print-company-name" id="print-company-name">CR Garments Hindmata</h1>
+                    <h2 class="print-title">Party Statement</h2>
+                    <div class="print-party-details">
+                        <p><strong>Party name:</strong> <span id="print-party-name"></span></p>
+                        <p><strong>Duration:</strong> From <span id="print-start-date"></span> to <span
+                                id="print-end-date"></span></p>
+                    </div>
+                </div>
+
+                <!-- Web Header -->
+                <header class="ledger-header no-print">
+                    <button id="mobile-menu-btn" class="btn btn-secondary mobile-only no-print" style="margin-right: 12px; gap: 6px;" title="Show Parties">
+                        <svg viewBox="0 0 24 24" width="18" height="18">
+                            <path fill="currentColor" d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z" />
+                        </svg>
+                        Parties
+                    </button>
+                    <div class="party-info">
+                        <h2 class="party-title" id="selected-party-name">Chetan bhai Mumbai</h2>
+                        <div class="party-meta">
+                            <span>Outstanding Balance:</span>
+                            <strong class="balance-text" id="selected-party-balance">₹ 0.00</strong>
+                        </div>
+                    </div>
+
+                    <div class="ledger-actions">
+                        <button id="print-btn" class="btn btn-secondary">
+                            <svg viewBox="0 0 24 24" width="16" height="16">
+                                <path fill="currentColor"
+                                    d="M18,3H6V7H18M19,12A1,1 0 0,1 18,11A1,1 0 0,1 19,10A1,1 0 0,1 20,11A1,1 0 0,1 19,12M16,19H8V14H16M19,8H5A3,3 0 0,0 2,11V17H6V21H18V17H22V11A3,3 0 0,0 19,8Z" />
+                            </svg>
+                            Print Statement
+                        </button>
+                        <button id="download-csv-btn" class="btn btn-secondary">
+                            <svg viewBox="0 0 24 24" width="16" height="16">
+                                <path fill="currentColor"
+                                    d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M16,11V15H13V18H11V15H8L12,11L16,11Z" />
+                            </svg>
+                            Download CSV
+                        </button>
+                        <button id="delete-party-btn" class="btn btn-danger-outline" title="Delete Party">
+                            <svg viewBox="0 0 24 24" width="16" height="16">
+                                <path fill="currentColor"
+                                    d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z" />
+                            </svg>
+                            Delete Party
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Web Filters & Date Range Picker -->
+                <section class="ledger-filters no-print">
+                    <div class="filter-group">
+                        <label for="filter-start-date">From</label>
+                        <input type="date" id="filter-start-date">
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-end-date">To</label>
+                        <input type="date" id="filter-end-date">
+                    </div>
+                    <div class="preset-buttons">
+                        <button class="btn btn-sm btn-filter" data-preset="month">This Month</button>
+                        <button class="btn btn-sm btn-filter" data-preset="fiscal">This Fiscal Year</button>
+                        <button class="btn btn-sm btn-filter active" data-preset="all">All Time</button>
+                    </div>
+                </section>
+
+                <!-- Transaction Adding Panel (Web only) -->
+                <section class="transaction-panel no-print">
+                    <!-- Unified Add Transaction Form -->
+                    <form id="add-txn-form" class="transaction-form">
+                        <div class="form-row">
+                            <!-- Date -->
+                            <div class="form-col col-20">
+                                <label for="txn-date">Date</label>
+                                <input type="date" id="txn-date" required>
+                            </div>
+
+                            <!-- Txn Type Dropdown -->
+                            <div class="form-col col-20">
+                                <label for="txn-type-select">Transaction Type</label>
+                                <select id="txn-type-select" required>
+                                    <option value="Purchase">Purchase</option>
+                                    <option value="Party To Party">Party To Party</option>
+                                </select>
+                            </div>
+
+                            <!-- Invoice / Bill Number -->
+                            <div class="form-col col-20">
+                                <label for="txn-bill-no">Invoice / Bill No.</label>
+                                <input type="text" id="txn-bill-no" placeholder="Optional">
+                            </div>
+
+                            <!-- Payment Date -->
+                            <div class="form-col col-20" id="txn-pay-date-container">
+                                <label for="txn-pay-date">Payment Date</label>
+                                <input type="date" id="txn-pay-date">
+                            </div>
+
+                            <!-- Payment Amount -->
+                            <div class="form-col col-20" id="txn-pay-amount-container">
+                                <label for="txn-pay-amount">Payment Amt (₹)</label>
+                                <input type="number" id="txn-pay-amount" step="0.01" min="0.00" placeholder="0.00">
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="form-col btn-submit-col">
+                                <label>&nbsp;</label>
+                                <button type="submit" class="btn btn-primary btn-block">Log Entry</button>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Ledger Book Sheet Container -->
+                <div class="ledger-sheet-outer">
+                    <div class="ledger-sheet">
+                        <!-- Ledger Paper Spine Accent -->
+                        <div class="ledger-spine no-print"></div>
+
+                        <div class="ledger-sheet-content">
+                            <!-- Transactions Table -->
+                            <table class="ledger-table" id="ledger-table">
+                                <thead>
+                                    <tr>
+                                        <th class="col-date">Date</th>
+                                        <th class="col-type">Txn Type</th>
+                                        <th class="col-bill">Invoice/ Bill No.</th>
+                                        <th class="col-debit number-header">Debit</th>
+                                        <th class="col-credit number-header">Credit</th>
+                                        <th class="col-balance number-header">Running Balance</th>
+                                        <th class="col-actions no-print"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ledger-rows">
+                                    <!-- Dynamic Transaction Rows -->
+                                </tbody>
+                                <tfoot>
+                                    <tr class="totals-row">
+                                        <td colspan="3" class="total-label">Total</td>
+                                        <td class="total-debit monospace-val" id="footer-total-debit">₹ 0.00</td>
+                                        <td class="total-credit monospace-val" id="footer-total-credit">₹ 0.00</td>
+                                        <td class="total-balance monospace-val" id="footer-closing-balance">₹ 0.00</td>
+                                        <td class="no-print"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay d-none" id="settings-modal">
+        <div class="modal-card">
+            <header class="modal-header">
+                <h2>Ledger Configuration</h2>
+                <button class="btn-close-modal" id="settings-close">
+                    <svg viewBox="0 0 24 24" width="24" height="24">
+                        <path fill="currentColor"
+                            d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                    </svg>
+                </button>
+            </header>
+
+            <div class="modal-body">
+                <!-- General Section -->
+                <section class="settings-section">
+                    <h3>General Settings</h3>
+                    <div class="settings-group">
+                        <label for="settings-company">Company Header Name</label>
+                        <input type="text" id="settings-company" placeholder="e.g. CR Garments Hindmata">
+                        <small class="help-text">This name appears at the top of printed party statements.</small>
+                    </div>
+                </section>
+
+                <!-- Database Config Section -->
+                <section class="settings-section">
+                    <h3>Database &amp; Sync Settings</h3>
+                    <div class="settings-group">
+                        <label for="settings-db-mode">Data Storage Mode</label>
+                        <select id="settings-db-mode">
+                            <option value="local">Local Storage (Offline - Browser Cache)</option>
+                            <option value="supabase">Supabase Cloud Database (Synced)</option>
+                        </select>
+                    </div>
+
+                    <!-- Supabase Specific Inputs -->
+                    <div class="supabase-fields d-none" id="supabase-config-fields">
+                        <div class="settings-group">
+                            <label for="settings-supabase-url">Supabase Project URL</label>
+                            <input type="url" id="settings-supabase-url"
+                                placeholder="https://xxxxxxxxxxxxxxxxxxxx.supabase.co">
+                        </div>
+                        <div class="settings-group">
+                            <label for="settings-supabase-key">Supabase Anon API Key</label>
+                            <input type="password" id="settings-supabase-key"
+                                placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+                        </div>
+                        <div class="button-row">
+                            <button type="button" class="btn btn-secondary" id="test-connection-btn">
+                                Test Cloud Connection
+                            </button>
+                            <span class="status-msg" id="connection-status"></span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Local Backup Section -->
+                <section class="settings-section">
+                    <h3>Backup &amp; Migration</h3>
+                    <p class="section-desc">Export your active ledger data as a JSON file or import a previous backup.
+                    </p>
+                    <div class="backup-actions">
+                        <button type="button" class="btn btn-secondary" id="export-backup-btn">Export Data
+                            (JSON)</button>
+
+                        <label for="import-backup-file" class="btn btn-secondary-outline">
+                            Import Data (JSON)
+                            <input type="file" id="import-backup-file" accept=".json" style="display: none;">
+                        </label>
+                    </div>
+                </section>
+
+                <!-- SQL Setup Script Helper -->
+                <section class="settings-section">
+                    <h3>Supabase Database SQL Setup</h3>
+                    <p class="section-desc">Create your Supabase tables by running this code inside your Supabase SQL
+                        Editor.</p>
+                    <textarea class="sql-code-block" readonly id="sql-instructions-block"></textarea>
+                </section>
+            </div>
+
+            <footer class="modal-footer">
+                <button class="btn btn-secondary-outline" id="settings-cancel">Cancel</button>
+                <button class="btn btn-primary" id="settings-save">Save &amp; Apply</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Core App Script -->
+    <script src="app.js?v=1.7"></script>
+</body>
+
+</html>
